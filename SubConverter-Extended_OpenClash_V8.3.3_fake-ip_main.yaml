@@ -1,0 +1,348 @@
+# ==================================================
+# SubConverter-Extended OpenClash Template
+# Version: V8.3.3
+# Mode: Main Router Default
+# DNS: fake-ip
+# Engine: Mihomo / Clash Meta
+# ==================================================
+
+mixed-port: 7890
+socks-port: 7891
+
+allow-lan: true
+
+mode: rule
+
+log-level: info
+
+ipv6: false
+
+unified-delay: true
+
+tcp-concurrent: true
+
+
+# ==============================
+# 外部控制
+# ==============================
+
+external-controller: 0.0.0.0:9090
+
+external-ui: ui
+
+
+# ==============================
+# GeoData
+# 避免 GeoIP.dat 下载失败
+# ==============================
+
+geodata-mode: true
+
+geox-url:
+
+  geoip: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geoip.dat
+
+  geosite: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/geosite.dat
+
+  mmdb: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/country.mmdb
+
+  asn: https://github.com/MetaCubeX/meta-rules-dat/releases/download/latest/GeoLite2-ASN.mmdb
+
+
+
+# ==============================
+# DNS fake-ip
+# ==============================
+
+dns:
+
+  enable: true
+
+  ipv6: false
+
+  listen: 0.0.0.0:1053
+
+  enhanced-mode: fake-ip
+
+  fake-ip-range: 198.18.0.1/16
+
+
+  fake-ip-filter:
+
+    - '*.lan'
+
+    - '*.local'
+
+    - '*.localhost'
+
+    - '*.msftconnecttest.com'
+
+    - '*.msftncsi.com'
+
+    - 'time.*.com'
+
+
+  nameserver:
+
+    - 223.5.5.5
+
+    - 119.29.29.29
+
+
+  fallback:
+
+    - https://1.1.1.1/dns-query
+
+    - https://8.8.8.8/dns-query
+
+
+  fallback-filter:
+
+    geoip: true
+
+    geoip-code: CN
+
+    geosite:
+
+      - gfw
+
+
+
+# ==============================
+# 订阅 Provider
+# SubConverter自动生成
+# ==============================
+
+proxy-providers:
+
+  Provider_1F76E5:
+
+    type: http
+
+    interval: 3600
+
+    health-check:
+
+      enable: true
+
+      url: https://cp.cloudflare.com/generate_204
+
+      interval: 300
+
+
+
+# ==============================
+# 策略组
+# ==============================
+
+
+proxy-groups:
+
+
+  - name: 🔰 节点选择
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - ♻️ 自动选择
+
+      - DIRECT
+
+
+
+  - name: ♻️ 自动选择
+
+    type: url-test
+
+    use:
+
+      - Provider_1F76E5
+
+    url: https://www.gstatic.com/generate_204
+
+    interval: 300
+
+
+
+  - name: 🌍 国外媒体
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - 🔰 节点选择
+
+      - ♻️ 自动选择
+
+      - DIRECT
+
+
+
+  - name: 🎥 NETFLIX
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - 🔰 节点选择
+
+      - ♻️ 自动选择
+
+
+
+  - name: 📲 电报信息
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - 🔰 节点选择
+
+      - DIRECT
+
+
+
+  - name: 🍎 苹果服务
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - DIRECT
+
+      - 🔰 节点选择
+
+
+
+  - name: Ⓜ️ 微软服务
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - DIRECT
+
+      - 🔰 节点选择
+
+
+
+  - name: 🛑 全球拦截
+
+    type: select
+
+    proxies:
+
+      - REJECT
+
+      - DIRECT
+
+
+
+  - name: 🎯 全球直连
+
+    type: select
+
+    proxies:
+
+      - DIRECT
+
+
+
+  - name: 🐟 漏网之鱼
+
+    type: select
+
+    use:
+
+      - Provider_1F76E5
+
+    proxies:
+
+      - 🔰 节点选择
+
+      - DIRECT
+
+
+
+# ==============================
+# Rules
+# 不使用 GEOIP,CN
+# ==============================
+
+
+rules:
+
+
+  # 局域网
+
+  - GEOSITE,private,🎯 全球直连
+
+
+  # 国内直连
+
+  - GEOSITE,CN,🎯 全球直连
+
+
+  # Google
+
+  - GEOSITE,google,🔰 节点选择
+
+
+  # Telegram
+
+  - GEOSITE,telegram,📲 电报信息
+
+
+  # Netflix
+
+  - GEOSITE,netflix,🎥 NETFLIX
+
+
+  # Apple
+
+  - GEOSITE,apple,🍎 苹果服务
+
+
+  # Microsoft
+
+  - GEOSITE,microsoft,Ⓜ️ 微软服务
+
+
+  # 广告
+
+  - GEOSITE,category-ads-all,🛑 全球拦截
+
+
+  # GFW
+
+  - GEOSITE,gfw,🔰 节点选择
+
+
+  # 最终
+
+  - MATCH,🐟 漏网之鱼
