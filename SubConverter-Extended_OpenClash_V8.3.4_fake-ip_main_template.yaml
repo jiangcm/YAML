@@ -1,0 +1,268 @@
+# =====================================================
+# SubConverter-Extended OpenClash Template
+# Version: V8.3.4
+#
+# Target:
+#   SubConverter-Extended v1.1.28
+#   OpenClash
+#   Mihomo Meta
+#
+# Mode:
+#   Main Router Default
+#
+# DNS:
+#   fake-ip
+#
+# =====================================================
+
+
+# -----------------------------
+# 基础设置
+# -----------------------------
+
+mixed-port: 7890
+
+allow-lan: true
+
+mode: rule
+
+log-level: info
+
+ipv6: false
+
+unified-delay: true
+
+tcp-concurrent: true
+
+
+external-controller: 0.0.0.0:9090
+
+
+
+# -----------------------------
+# DNS Fake-IP
+# -----------------------------
+
+dns:
+
+  enable: true
+
+  listen: 0.0.0.0:1053
+
+  ipv6: false
+
+  enhanced-mode: fake-ip
+
+  fake-ip-range: 198.18.0.1/16
+
+
+  fake-ip-filter:
+
+    - '*.lan'
+
+    - '*.local'
+
+    - '*.localhost'
+
+    - '*.msftconnecttest.com'
+
+    - '*.msftncsi.com'
+
+
+  nameserver:
+
+    - 223.5.5.5
+
+    - 119.29.29.29
+
+
+  fallback:
+
+    - https://1.1.1.1/dns-query
+
+    - https://8.8.8.8/dns-query
+
+
+
+# -----------------------------
+# Provider
+# SubConverter自动插入
+# -----------------------------
+
+proxy-providers:
+
+{{proxy-providers}}
+
+
+
+# -----------------------------
+# 策略组
+# -----------------------------
+
+proxy-groups:
+
+
+- name: 🔰 节点选择
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - ♻️ 自动选择
+
+    - DIRECT
+
+
+
+- name: ♻️ 自动选择
+
+  type: url-test
+
+  use:
+
+{{providers}}
+
+  url: https://www.gstatic.com/generate_204
+
+  interval: 300
+
+
+
+- name: 🌍 国外媒体
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - 🔰 节点选择
+
+    - ♻️ 自动选择
+
+    - DIRECT
+
+
+
+- name: 🎥 NETFLIX
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - 🔰 节点选择
+
+    - ♻️ 自动选择
+
+
+
+- name: 📲 电报信息
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - 🔰 节点选择
+
+    - DIRECT
+
+
+
+- name: 🍎 苹果服务
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - DIRECT
+
+    - 🔰 节点选择
+
+
+
+- name: Ⓜ️ 微软服务
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - DIRECT
+
+    - 🔰 节点选择
+
+
+
+- name: 🛑 全球拦截
+
+  type: select
+
+  proxies:
+
+    - REJECT
+
+    - DIRECT
+
+
+
+- name: 🎯 全球直连
+
+  type: select
+
+  proxies:
+
+    - DIRECT
+
+
+
+- name: 🐟 漏网之鱼
+
+  type: select
+
+  use:
+
+{{providers}}
+
+  proxies:
+
+    - 🔰 节点选择
+
+    - DIRECT
+
+
+
+# -----------------------------
+# Rules
+# 使用GeoSite
+# 避免GeoIP.dat
+# -----------------------------
+
+
+rules:
+
+
+{{rules}}
+
+
+- MATCH,🐟 漏网之鱼
